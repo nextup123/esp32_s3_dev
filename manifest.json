@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T09:31:07Z",
+  "generated": "2026-12-02T09:36:55Z",
   "raw_base": "https://raw.githubusercontent.com/nextup123/esp32_s3_dev/main/",
   "boards": {
     "dev": {
@@ -47,7 +47,8 @@
     }
   },
   "latest": {
-    "dev/hello-dev": "1.0.0"
+    "dev/hello-dev": "1.0.0",
+    "dev/uros-button-rgb": "1.0.0"
   },
   "firmware": [
     {
@@ -85,6 +86,45 @@
           "size": 726560,
           "sha256": "2cfbd484854e01b7ee79e335f44bbcd016ba849da86a6f081c216d087868718d",
           "path": "firmware/dev/hello-dev/1.0.0/hello-dev_dev_v1.0.0_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    },
+    {
+      "name": "uros-button-rgb",
+      "board": "dev",
+      "version": "1.0.0",
+      "channel": "beta",
+      "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+      "changelog": "First release: button state + click/double/long events, RGB subscriber with optional brightness, LED state feedback, JSON status, auto port detect (UART or USB), auto reconnect.",
+      "build_date": "2026-12-02T09:36:55Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/uros_button_rgb",
+        "commit": "ff12baffbb",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "uros-button-rgb_dev_v1.0.0_20261202.bin",
+          "offset": 0,
+          "size": 422640,
+          "sha256": "1b1710a5586c240e2672b8de4bb578d0723f81b461bc0c9f324fbff5ba996070",
+          "path": "firmware/dev/uros-button-rgb/1.0.0/uros-button-rgb_dev_v1.0.0_20261202.bin"
+        },
+        "app": {
+          "file": "uros-button-rgb_dev_v1.0.0_20261202.app.bin",
+          "offset": 65536,
+          "size": 357104,
+          "sha256": "b4c71c7e258d1ef2673a26aff459561dfd0ccb2b81eaa1ee5125e3ffd9b93675",
+          "path": "firmware/dev/uros-button-rgb/1.0.0/uros-button-rgb_dev_v1.0.0_20261202.app.bin"
         }
       },
       "app_desc_stamped": true
