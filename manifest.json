@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T09:21:13Z",
+  "generated": "2026-12-02T09:31:07Z",
   "raw_base": "https://raw.githubusercontent.com/nextup123/esp32_s3_dev/main/",
   "boards": {
     "dev": {
@@ -57,11 +57,11 @@
       "channel": "test",
       "description": "Blinks the onboard RGB LED and prints chip info + uptime on serial. Type 'help' in the monitor.",
       "changelog": "First release: blink, chip info, serial commands (help, info, led, scan, reboot).",
-      "build_date": "2026-12-02T09:21:13Z",
+      "build_date": "2026-12-02T09:31:07Z",
       "chip": "ESP32-S3",
       "source": {
         "path": "projects/hello-dev",
-        "commit": "df2dda7b43-dirty",
+        "commit": "11afef63f4",
         "framework": "arduino"
       },
       "flash": {
