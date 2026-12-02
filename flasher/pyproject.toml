@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "s3flasher"
+version = "1.0.0"
+description = "ESP32-S3 firmware catalogue and flasher (PySide6 + esptool)"
+requires-python = ">=3.9"
+dependencies = [
+  "PySide6>=6.5",
+  "esptool>=5.0,<6",
+  "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+s3flasher-cli = "s3flasher.cli:main"
+
+[project.gui-scripts]
+s3flasher = "s3flasher.gui:main"
+
+[tool.setuptools]
+packages = ["s3flasher"]
