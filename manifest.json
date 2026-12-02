@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "generated": "2026-12-02T09:21:13Z",
+  "raw_base": "https://raw.githubusercontent.com/nextup123/esp32_s3_dev/main/",
+  "boards": {
+    "dev": {
+      "name": "DEV",
+      "full_name": "WeAct Studio ESP32-S3-DevKitC-1",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001",
+        "1a86:55d3",
+        "1a86:7523",
+        "10c4:ea60"
+      ],
+      "notes": "Generic devkit. Two USB-C ports: native USB (303a:1001) and USB-UART. Flash/PSRAM size is confirmed by the flasher on first detect."
+    },
+    "eth": {
+      "name": "ETH",
+      "full_name": "Waveshare ESP32-S3-ETH",
+      "chip": "ESP32-S3",
+      "flash_mb": 16,
+      "psram": "8MB OPI",
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001"
+      ],
+      "notes": "W5500 10/100 Ethernet over SPI, camera FPC, TF slot. Native USB only."
+    },
+    "eth8": {
+      "name": "ETH8",
+      "full_name": "ThinkRobotics Industrial ESP32-S3 8-ch DI/DO board",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001",
+        "1a86:55d3",
+        "1a86:7523",
+        "10c4:ea60"
+      ],
+      "notes": "8 opto-isolated inputs, 8 outputs. Pinout to be confirmed from the board's datasheet."
+    }
+  },
+  "latest": {
+    "dev/hello-dev": "1.0.0"
+  },
+  "firmware": [
+    {
+      "name": "hello-dev",
+      "board": "dev",
+      "version": "1.0.0",
+      "channel": "test",
+      "description": "Blinks the onboard RGB LED and prints chip info + uptime on serial. Type 'help' in the monitor.",
+      "changelog": "First release: blink, chip info, serial commands (help, info, led, scan, reboot).",
+      "build_date": "2026-12-02T09:21:13Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/hello-dev",
+        "commit": "df2dda7b43-dirty",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "hello-dev_dev_v1.0.0_20261202.bin",
+          "offset": 0,
+          "size": 792096,
+          "sha256": "6277b97ed8475b7886281c90e46691a578959962f8cdf2ea1fd95115f181713c",
+          "path": "firmware/dev/hello-dev/1.0.0/hello-dev_dev_v1.0.0_20261202.bin"
+        },
+        "app": {
+          "file": "hello-dev_dev_v1.0.0_20261202.app.bin",
+          "offset": 65536,
+          "size": 726560,
+          "sha256": "2cfbd484854e01b7ee79e335f44bbcd016ba849da86a6f081c216d087868718d",
+          "path": "firmware/dev/hello-dev/1.0.0/hello-dev_dev_v1.0.0_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    }
+  ]
+}
