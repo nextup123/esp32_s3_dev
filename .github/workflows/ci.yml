@@ -31,11 +31,16 @@ jobs:
         with:
           path: ~/.platformio
           key: pio-${{ hashFiles('projects/*/platformio.ini') }}
-      - run: pip install platformio
+      # Official installer: creates ~/.platformio/penv, which micro_ros_platformio needs
+      - name: Install PlatformIO
+        run: |
+          curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
+          python3 get-platformio.py
+          sudo apt-get install -y cmake
       - name: Build every project
         run: |
           for p in projects/*/platformio.ini; do
             echo "::group::$(dirname "$p")"
-            pio run -d "$(dirname "$p")"
+            ~/.platformio/penv/bin/pio run -d "$(dirname "$p")"
             echo "::endgroup::"
           done
