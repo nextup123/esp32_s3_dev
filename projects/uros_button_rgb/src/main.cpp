@@ -7,9 +7,13 @@
 //   /dev/led/state     std_msgs/UInt8MultiArray  colour actually shown, on change + on connect
 //   /dev/status        std_msgs/String           JSON health/info, every 1 s
 //
+// Debug console (the USB-C port the agent is NOT on, 115200): type `help`.
+// `domain <id>` sets the ROS_DOMAIN_ID and stores it in flash.
+//
 // The agent may come and go: the firmware keeps searching, reconnects on its
 // own and restores the last colour.
 #include <Arduino.h>
+#include <Preferences.h>
 #include <micro_ros_platformio.h>
 #include <rcl/rcl.h>
 #include <rclc/executor.h>
@@ -61,6 +65,8 @@ static char rgb_dim_labels[2][16];
 // ---- stats -----------------------------------------------------------------------
 static uint32_t connections = 0, rgb_rx = 0, rgb_bad = 0, pub_errors = 0;
 static uint32_t connected_since = 0;
+static uint8_t domain_id = ROS_DOMAIN_ID;   // overridable at runtime, kept in NVS
+static Preferences prefs;
 
 enum class State : uint8_t { Searching, Connected };
 static State state = State::Searching;
@@ -106,11 +112,11 @@ static void publishLedState() {
 static void publishStatus() {
   snprintf(status_buf, sizeof(status_buf),
            "{\"fw\":\"%s\",\"version\":\"%s\",\"board\":\"%s\",\"port\":\"%s\","
-           "\"uptime_s\":%lu,\"connected_s\":%lu,\"connections\":%lu,"
+           "\"domain_id\":%u,\"uptime_s\":%lu,\"connected_s\":%lu,\"connections\":%lu,"
            "\"button\":%s,\"presses\":%lu,\"button_polarity\":\"%s\","
            "\"rgb\":[%u,%u,%u],\"rgb_rx\":%lu,\"rgb_rejected\":%lu,"
            "\"publish_errors\":%lu,\"free_heap\":%lu}",
-           FW_NAME, FW_VERSION, FW_BOARD, transport::portName(transport::activePort()),
+           FW_NAME, FW_VERSION, FW_BOARD, transport::portName(transport::activePort()), domain_id,
            (unsigned long)(millis() / 1000), (unsigned long)((millis() - connected_since) / 1000),
            (unsigned long)connections, button.pressed() ? "true" : "false",
            (unsigned long)button.pressCount(), button.polarity(), led.r(), led.g(), led.b(),
@@ -151,7 +157,7 @@ static bool createEntities() {
   allocator = rcl_get_default_allocator();
   init_options = rcl_get_zero_initialized_init_options();
   RCCHECK(rcl_init_options_init(&init_options, allocator));
-  RCCHECK(rcl_init_options_set_domain_id(&init_options, ROS_DOMAIN_ID));
+  RCCHECK(rcl_init_options_set_domain_id(&init_options, domain_id));
   RCCHECK(rclc_support_init_with_options(&support, 0, NULL, &init_options, &allocator));
   support_ok = true;
 
@@ -224,21 +230,70 @@ static void initMessages() {
   msg_led_state.layout.data_offset = 0;
 }
 
+// ---- debug console ----------------------------------------------------------------
+static bool reconnect_requested = false;
+
+static void printInfo() {
+  logf("%s %s board=%s domain_id=%u port=%s state=%s uptime=%lus connections=%lu",
+       FW_NAME, FW_VERSION, FW_BOARD, domain_id, transport::portName(transport::activePort()),
+       state == State::Connected ? "connected" : "searching", (unsigned long)(millis() / 1000),
+       (unsigned long)connections);
+  logf("KEY GPIO%d %s (%s), presses=%lu | RGB GPIO%d [%u,%u,%u] rx=%lu rejected=%lu | heap=%lu",
+       BUTTON_PIN, button.pressed() ? "pressed" : "released", button.polarity(),
+       (unsigned long)button.pressCount(), RGB_PIN, led.r(), led.g(), led.b(),
+       (unsigned long)rgb_rx, (unsigned long)rgb_bad, (unsigned long)ESP.getFreeHeap());
+}
+
+static void handleConsole() {
+  char line[48];
+  if (!transport::readLine(line, sizeof(line))) return;
+  if (!strcmp(line, "help")) {
+    logf("commands: info | domain | domain <0-232> | domain default | reboot");
+  } else if (!strcmp(line, "info")) {
+    printInfo();
+  } else if (!strcmp(line, "domain")) {
+    logf("ROS_DOMAIN_ID = %u (build default %d)", domain_id, ROS_DOMAIN_ID);
+  } else if (!strncmp(line, "domain ", 7)) {
+    const char* arg = line + 7;
+    long v = !strcmp(arg, "default") ? ROS_DOMAIN_ID : strtol(arg, nullptr, 10);
+    bool numeric = !strcmp(arg, "default") || (*arg >= '0' && *arg <= '9');
+    if (!numeric || v < 0 || v > 232) {
+      logf("domain must be 0..232");
+      return;
+    }
+    domain_id = (uint8_t)v;
+    prefs.putUChar("domain", domain_id);
+    logf("ROS_DOMAIN_ID set to %u and saved; reconnecting", domain_id);
+    reconnect_requested = true;
+  } else if (!strcmp(line, "reboot")) {
+    logf("rebooting");
+    delay(50);
+    ESP.restart();
+  } else {
+    logf("unknown command '%s', try: help", line);
+  }
+}
+
 // ---- Arduino ---------------------------------------------------------------------
 void setup() {
   led.begin(RGB_PIN);
   button.begin(BUTTON_PIN);
   transport::begin();
   initMessages();
+  prefs.begin("uros", false);
+  domain_id = prefs.getUChar("domain", ROS_DOMAIN_ID);
   logf("%s %s on board '%s' - KEY=GPIO%d (%s), RGB=GPIO%d", FW_NAME, FW_VERSION, FW_BOARD,
        BUTTON_PIN, button.polarity(), RGB_PIN);
-  logf("waiting for micro_ros_agent on either USB-C port (UART port at %d baud)", SERIAL_BAUD);
+  logf("ROS_DOMAIN_ID=%u. Waiting for micro_ros_agent on either USB-C port (UART port at %d baud).",
+       domain_id, SERIAL_BAUD);
+  logf("type 'help' here for commands");
 }
 
 void loop() {
   uint32_t now = millis();
   button.update(now);
   led.update(now);
+  handleConsole();
 
   static uint32_t last_try = 0, last_check = 0, last_wait_log = 0;
   static uint8_t missed = 0;
@@ -251,7 +306,8 @@ void loop() {
       if (!transport::findAgent()) {
         if (now - last_wait_log > 5000) {
           last_wait_log = now;
-          logf("still waiting for agent (uptime %lus)", (unsigned long)(now / 1000));
+          logf("still waiting for micro_ros_agent (domain %u, uptime %lus) - type 'help'",
+               domain_id, (unsigned long)(now / 1000));
         }
         break;
       }
@@ -265,8 +321,8 @@ void loop() {
       connected_since = now;
       missed = 0;
       last_check = now;
-      logf("connected to agent on %s port (connection #%lu)",
-           transport::portName(transport::activePort()), (unsigned long)connections);
+      logf("connected to agent on %s port, ROS_DOMAIN_ID=%u (connection #%lu)",
+           transport::portName(transport::activePort()), domain_id, (unsigned long)connections);
       led.setMode(RgbLed::Mode::User);
       led.flash(0, 40, 0, 120, 2);  // two green blinks, then the last ROS colour
       publishButton();
@@ -285,6 +341,16 @@ void loop() {
       }
 
       rclc_executor_spin_some(&executor, RCL_MS_TO_NS(2));
+
+      if (reconnect_requested) {  // e.g. domain changed: rebuild entities in the new domain
+        reconnect_requested = false;
+        destroyEntities();
+        state = State::Searching;
+        led.setMode(RgbLed::Mode::Searching);
+        transport::release();
+        last_try = 0;
+        break;
+      }
 
       if (now - last_check >= AGENT_CHECK_PERIOD_MS) {
         last_check = now;

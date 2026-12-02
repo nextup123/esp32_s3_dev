@@ -23,6 +23,11 @@ const char* portName(Port p);
 
 // printf-style debug log. While searching it goes to every port; once the
 // agent is found it only goes to the port micro-ROS is NOT using.
+// Collect a text line typed on a debug-console port (any port micro-ROS is
+// not using). Returns true when a full line is in buf. Non-printable bytes
+// (e.g. stray micro-ROS frames) are dropped.
+bool readLine(char* buf, size_t cap);
+
 void logf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 
 }  // namespace transport

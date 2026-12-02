@@ -20,7 +20,10 @@ static Stream* streamFor(Port p) {
   }
 }
 
-static bool usbHostPresent() { return (bool)USBSerial; }
+// Cable present (USB SOF seen). Don't use (bool)USBSerial here: it only turns
+// true after the host has read something from us, which never happens if we
+// stay silent until it is true.
+static bool usbHostPresent() { return HWCDC::isPlugged(); }
 
 // ---- micro-ROS custom transport callbacks ---------------------------------
 static bool tr_open(struct uxrCustomTransport*) { return g_stream != nullptr; }
@@ -86,6 +89,30 @@ bool findAgent() {
 void release() { bind(Port::None); }
 
 Port activePort() { return g_port; }
+
+bool readLine(char* buf, size_t cap) {
+  static char line[64];
+  static size_t len = 0;
+  Stream* ports[2] = {g_port != Port::Uart ? (Stream*)&Serial : nullptr,
+                      g_port != Port::Usb ? (Stream*)&USBSerial : nullptr};
+  for (Stream* s : ports) {
+    if (!s) continue;
+    while (s->available() > 0) {
+      int c = s->read();
+      if (c == '\r' || c == '\n') {
+        if (!len) continue;
+        size_t n = len < cap - 1 ? len : cap - 1;
+        memcpy(buf, line, n);
+        buf[n] = 0;
+        len = 0;
+        return true;
+      }
+      if (c < 0x20 || c > 0x7E) { len = 0; continue; }  // binary: reset
+      if (len < sizeof(line) - 1) line[len++] = (char)c;
+    }
+  }
+  return false;
+}
 
 const char* portName(Port p) {
   switch (p) {

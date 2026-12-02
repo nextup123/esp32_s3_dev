@@ -16,7 +16,22 @@ All topics live under the board namespace `/dev` (ETH and ETH8 boards will use `
 | `/dev/led/state` | `std_msgs/msg/UInt8MultiArray` | board → PC | Colour actually shown (after brightness). Sent on change and on reconnect. |
 | `/dev/status` | `std_msgs/msg/String` | board → PC | JSON every 1 s: version, port, uptime, reconnects, presses, heap, errors |
 
-Node: `/dev/s3dev`. Domain ID 0 (change `-DROS_DOMAIN_ID` in platformio.ini to match yours).
+Node: `/dev/s3dev`.
+
+## ROS_DOMAIN_ID
+
+Default is **12** (matches the nextup PCs). The agent creates the board's DDS participant in the
+domain the *board* asks for, so it must equal `echo $ROS_DOMAIN_ID` in the terminal where you run
+`ros2 topic list`. To change it without rebuilding, open the debug console and type `domain 0`
+(or any 0-232). It is saved in flash and survives reboots; `domain default` goes back to 12.
+
+## Debug console
+
+Open the USB-C port the agent is **not** using (or any port while no agent runs):
+```bash
+python3 -m serial.tools.miniterm /dev/ttyACM0 115200      # Ctrl+] to quit
+```
+Commands: `help`, `info`, `domain`, `domain <id>`, `domain default`, `reboot`.
 
 ## Which USB-C port?
 
@@ -98,6 +113,15 @@ Click KEY = next colour, double click = off, long press = rainbow.
 * **GPIO45 is a strapping pin** (flash voltage). Don't hold KEY while plugging in or pressing RESET.
 
 ## Troubleshooting
+
+**Agent only prints `running...` and nothing else.** That means the board has not reached it
+(the agent logs nothing for pings; a working link prints `create_client` and `session established`).
+1. LED should be breathing blue. If it is dark, the firmware is not running: re-flash and press RESET.
+2. Stop the agent and look at the port: `python3 -m serial.tools.miniterm /dev/ttyACM0 115200`.
+   Every 5 s you should see `still waiting for micro_ros_agent (domain 12 ...)`. If not, it's the wrong port:
+   `ls -l /dev/serial/by-id/` and try the other one.
+3. Run the agent with `-v6` to see raw traffic.
+
 
 * `Permission denied` on the port: `sudo usermod -aG dialout $USER`, then log out/in.
 * Port appears then vanishes on 22.04: `brltty` grabs CH34x chips. `sudo apt remove brltty`.

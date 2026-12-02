@@ -25,7 +25,7 @@
 
 // ---- ROS -------------------------------------------------------------------
 #ifndef ROS_DOMAIN_ID
-#define ROS_DOMAIN_ID 0          // must match ROS_DOMAIN_ID on the PC
+#define ROS_DOMAIN_ID 12         // must match ROS_DOMAIN_ID on the PC (runtime: console "domain <id>")
 #endif
 #define NODE_NAME "s3dev"
 
