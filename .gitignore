@@ -1,0 +1,7 @@
+.pio/
+__pycache__/
+*.pyc
+.venv/
+flasher/build/
+flasher/dist/
+*.egg-info/

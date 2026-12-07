@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "generated": "2026-12-07T17:06:34Z",
+  "raw_base": "https://raw.githubusercontent.com/nextup123/esp32_s3_dev/main/",
+  "boards": {
+    "dev": {
+      "name": "DEV",
+      "full_name": "WeAct Studio ESP32-S3-DevKitC-1",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001",
+        "1a86:55d3",
+        "1a86:7523",
+        "10c4:ea60"
+      ],
+      "notes": "Generic devkit. Two USB-C ports: native USB (303a:1001) and USB-UART. Flash/PSRAM size is confirmed by the flasher on first detect."
+    },
+    "eth": {
+      "name": "ETH",
+      "full_name": "Waveshare ESP32-S3-ETH",
+      "chip": "ESP32-S3",
+      "flash_mb": 16,
+      "psram": "8MB OPI",
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001"
+      ],
+      "notes": "W5500 10/100 Ethernet over SPI, camera FPC, TF slot. Native USB only."
+    },
+    "eth8": {
+      "name": "ETH8",
+      "full_name": "ThinkRobotics Industrial ESP32-S3 8-ch DI/DO board",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": [
+        "303a:1001",
+        "1a86:55d3",
+        "1a86:7523",
+        "10c4:ea60"
+      ],
+      "notes": "8 opto-isolated inputs, 8 outputs. Pinout to be confirmed from the board's datasheet."
+    }
+  },
+  "latest": {
+    "dev/hello-dev": "1.0.0",
+    "dev/uros-button-rgb": "1.0.2"
+  },
+  "firmware": [
+    {
+      "name": "hello-dev",
+      "board": "dev",
+      "version": "1.0.0",
+      "channel": "test",
+      "description": "Blinks the onboard RGB LED and prints chip info + uptime on serial. Type 'help' in the monitor.",
+      "changelog": "First release: blink, chip info, serial commands (help, info, led, scan, reboot).",
+      "build_date": "2026-12-02T09:31:07Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/hello-dev",
+        "commit": "11afef63f4",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "hello-dev_dev_v1.0.0_20261202.bin",
+          "offset": 0,
+          "size": 792096,
+          "sha256": "6277b97ed8475b7886281c90e46691a578959962f8cdf2ea1fd95115f181713c",
+          "path": "firmware/dev/hello-dev/1.0.0/hello-dev_dev_v1.0.0_20261202.bin"
+        },
+        "app": {
+          "file": "hello-dev_dev_v1.0.0_20261202.app.bin",
+          "offset": 65536,
+          "size": 726560,
+          "sha256": "2cfbd484854e01b7ee79e335f44bbcd016ba849da86a6f081c216d087868718d",
+          "path": "firmware/dev/hello-dev/1.0.0/hello-dev_dev_v1.0.0_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    },
+    {
+      "name": "uros-button-rgb",
+      "board": "dev",
+      "version": "1.0.0",
+      "channel": "beta",
+      "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+      "changelog": "First release: button state + click/double/long events, RGB subscriber with optional brightness, LED state feedback, JSON status, auto port detect (UART or USB), auto reconnect.",
+      "build_date": "2026-12-02T09:36:55Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/uros_button_rgb",
+        "commit": "ff12baffbb",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "uros-button-rgb_dev_v1.0.0_20261202.bin",
+          "offset": 0,
+          "size": 422640,
+          "sha256": "1b1710a5586c240e2672b8de4bb578d0723f81b461bc0c9f324fbff5ba996070",
+          "path": "firmware/dev/uros-button-rgb/1.0.0/uros-button-rgb_dev_v1.0.0_20261202.bin"
+        },
+        "app": {
+          "file": "uros-button-rgb_dev_v1.0.0_20261202.app.bin",
+          "offset": 65536,
+          "size": 357104,
+          "sha256": "b4c71c7e258d1ef2673a26aff459561dfd0ccb2b81eaa1ee5125e3ffd9b93675",
+          "path": "firmware/dev/uros-button-rgb/1.0.0/uros-button-rgb_dev_v1.0.0_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    },
+    {
+      "name": "uros-button-rgb",
+      "board": "dev",
+      "version": "1.0.1",
+      "channel": "beta",
+      "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+      "changelog": "1.0.1: default ROS_DOMAIN_ID 12 (changeable at runtime with the console command \"domain <id>\", saved in flash); fixes the native USB port never being probed for the agent; debug console (help, info, domain, reboot). 1.0.0: first release.",
+      "build_date": "2026-12-02T10:04:31Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/uros_button_rgb",
+        "commit": "a4d35b9c80",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "uros-button-rgb_dev_v1.0.1_20261202.bin",
+          "offset": 0,
+          "size": 432064,
+          "sha256": "70b118f477e21a9a7690aa5e1d91942cfd087bf67c4302b50b698f6fa05c8353",
+          "path": "firmware/dev/uros-button-rgb/1.0.1/uros-button-rgb_dev_v1.0.1_20261202.bin"
+        },
+        "app": {
+          "file": "uros-button-rgb_dev_v1.0.1_20261202.app.bin",
+          "offset": 65536,
+          "size": 366528,
+          "sha256": "fd2392355abb9a576a78aa9c905a02a7fe4189224878a269e56d5fc5b322decb",
+          "path": "firmware/dev/uros-button-rgb/1.0.1/uros-button-rgb_dev_v1.0.1_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    },
+    {
+      "name": "uros-button-rgb",
+      "board": "dev",
+      "version": "1.0.2",
+      "channel": "beta",
+      "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+      "changelog": "1.0.2: fixes endless reconnect loop on the native USB port after RESET (stale frames were queued while no host was reading). 1.0.1: default ROS_DOMAIN_ID 12 (changeable at runtime with the console command \"domain <id>\", saved in flash); fixes the native USB port never being probed for the agent; debug console (help, info, domain, reboot). 1.0.0: first release.",
+      "build_date": "2026-12-07T17:06:34Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/uros_button_rgb",
+        "commit": "c6f162ae92",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "uros-button-rgb_dev_v1.0.2_20261207.bin",
+          "offset": 0,
+          "size": 432096,
+          "sha256": "0d3dd13d95105d1da23d05d9dc05bdaab864f4c5dbc593041538c1ac8aac678b",
+          "path": "firmware/dev/uros-button-rgb/1.0.2/uros-button-rgb_dev_v1.0.2_20261207.bin"
+        },
+        "app": {
+          "file": "uros-button-rgb_dev_v1.0.2_20261207.app.bin",
+          "offset": 65536,
+          "size": 366560,
+          "sha256": "dba630b17d4b59e28c003b58a0ab43831f5206040583ddfb63ae0ff3a1abe212",
+          "path": "firmware/dev/uros-button-rgb/1.0.2/uros-button-rgb_dev_v1.0.2_20261207.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    }
+  ]
+}

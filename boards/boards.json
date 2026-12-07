@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "boards": {
+    "dev": {
+      "name": "DEV",
+      "full_name": "WeAct Studio ESP32-S3-DevKitC-1",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": ["303a:1001", "1a86:55d3", "1a86:7523", "10c4:ea60"],
+      "notes": "Generic devkit. Two USB-C ports: native USB (303a:1001) and USB-UART. Flash/PSRAM size is confirmed by the flasher on first detect."
+    },
+    "eth": {
+      "name": "ETH",
+      "full_name": "Waveshare ESP32-S3-ETH",
+      "chip": "ESP32-S3",
+      "flash_mb": 16,
+      "psram": "8MB OPI",
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": ["303a:1001"],
+      "notes": "W5500 10/100 Ethernet over SPI, camera FPC, TF slot. Native USB only."
+    },
+    "eth8": {
+      "name": "ETH8",
+      "full_name": "ThinkRobotics Industrial ESP32-S3 8-ch DI/DO board",
+      "chip": "ESP32-S3",
+      "flash_mb": null,
+      "psram": null,
+      "pio_board": "esp32-s3-devkitc-1",
+      "usb": ["303a:1001", "1a86:55d3", "1a86:7523", "10c4:ea60"],
+      "notes": "8 opto-isolated inputs, 8 outputs. Pinout to be confirmed from the board's datasheet."
+    }
+  }
+}

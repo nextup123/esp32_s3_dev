@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  catalogue:
+    name: Catalogue + flasher tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "esptool>=5,<6" pyserial pytest
+      - name: Every file in manifest.json exists and matches its SHA-256
+        run: python3 tools/fwtool.py verify
+      - name: Flasher core tests
+        run: python3 -m pytest flasher/tests -q
+
+  firmware-builds:
+    name: Firmware sources still build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('projects/*/platformio.ini') }}
+      # Official installer: creates ~/.platformio/penv, which micro_ros_platformio needs
+      - name: Install PlatformIO
+        run: |
+          curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
+          python3 get-platformio.py
+          sudo apt-get install -y cmake
+      - name: Build every project
+        run: |
+          for p in projects/*/platformio.ini; do
+            echo "::group::$(dirname "$p")"
+            ~/.platformio/penv/bin/pio run -d "$(dirname "$p")"
+            echo "::endgroup::"
+          done

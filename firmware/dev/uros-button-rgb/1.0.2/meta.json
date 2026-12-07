@@ -1,0 +1,37 @@
+{
+  "name": "uros-button-rgb",
+  "board": "dev",
+  "version": "1.0.2",
+  "channel": "beta",
+  "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+  "changelog": "1.0.2: fixes endless reconnect loop on the native USB port after RESET (stale frames were queued while no host was reading). 1.0.1: default ROS_DOMAIN_ID 12 (changeable at runtime with the console command \"domain <id>\", saved in flash); fixes the native USB port never being probed for the agent; debug console (help, info, domain, reboot). 1.0.0: first release.",
+  "build_date": "2026-12-07T17:06:34Z",
+  "chip": "ESP32-S3",
+  "source": {
+    "path": "projects/uros_button_rgb",
+    "commit": "c6f162ae92",
+    "framework": "arduino"
+  },
+  "flash": {
+    "mode": "dio",
+    "freq": "80m",
+    "size": "4MB",
+    "min_size_mb": 4,
+    "psram_required": false
+  },
+  "files": {
+    "merged": {
+      "file": "uros-button-rgb_dev_v1.0.2_20261207.bin",
+      "offset": 0,
+      "size": 432096,
+      "sha256": "0d3dd13d95105d1da23d05d9dc05bdaab864f4c5dbc593041538c1ac8aac678b"
+    },
+    "app": {
+      "file": "uros-button-rgb_dev_v1.0.2_20261207.app.bin",
+      "offset": 65536,
+      "size": 366560,
+      "sha256": "dba630b17d4b59e28c003b58a0ab43831f5206040583ddfb63ae0ff3a1abe212"
+    }
+  },
+  "app_desc_stamped": true
+}
