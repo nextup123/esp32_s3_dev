@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T10:04:31Z",
+  "generated": "2026-12-07T17:06:34Z",
   "raw_base": "https://raw.githubusercontent.com/nextup123/esp32_s3_dev/main/",
   "boards": {
     "dev": {
@@ -48,7 +48,7 @@
   },
   "latest": {
     "dev/hello-dev": "1.0.0",
-    "dev/uros-button-rgb": "1.0.1"
+    "dev/uros-button-rgb": "1.0.2"
   },
   "firmware": [
     {
@@ -164,6 +164,45 @@
           "size": 366528,
           "sha256": "fd2392355abb9a576a78aa9c905a02a7fe4189224878a269e56d5fc5b322decb",
           "path": "firmware/dev/uros-button-rgb/1.0.1/uros-button-rgb_dev_v1.0.1_20261202.app.bin"
+        }
+      },
+      "app_desc_stamped": true
+    },
+    {
+      "name": "uros-button-rgb",
+      "board": "dev",
+      "version": "1.0.2",
+      "channel": "beta",
+      "description": "micro-ROS (Humble) over USB serial: KEY button -> /dev/button + gestures, /dev/led/rgb [r,g,b] -> RGB LED. Run micro_ros_agent serial.",
+      "changelog": "1.0.2: fixes endless reconnect loop on the native USB port after RESET (stale frames were queued while no host was reading). 1.0.1: default ROS_DOMAIN_ID 12 (changeable at runtime with the console command \"domain <id>\", saved in flash); fixes the native USB port never being probed for the agent; debug console (help, info, domain, reboot). 1.0.0: first release.",
+      "build_date": "2026-12-07T17:06:34Z",
+      "chip": "ESP32-S3",
+      "source": {
+        "path": "projects/uros_button_rgb",
+        "commit": "c6f162ae92",
+        "framework": "arduino"
+      },
+      "flash": {
+        "mode": "dio",
+        "freq": "80m",
+        "size": "4MB",
+        "min_size_mb": 4,
+        "psram_required": false
+      },
+      "files": {
+        "merged": {
+          "file": "uros-button-rgb_dev_v1.0.2_20261207.bin",
+          "offset": 0,
+          "size": 432096,
+          "sha256": "0d3dd13d95105d1da23d05d9dc05bdaab864f4c5dbc593041538c1ac8aac678b",
+          "path": "firmware/dev/uros-button-rgb/1.0.2/uros-button-rgb_dev_v1.0.2_20261207.bin"
+        },
+        "app": {
+          "file": "uros-button-rgb_dev_v1.0.2_20261207.app.bin",
+          "offset": 65536,
+          "size": 366560,
+          "sha256": "dba630b17d4b59e28c003b58a0ab43831f5206040583ddfb63ae0ff3a1abe212",
+          "path": "firmware/dev/uros-button-rgb/1.0.2/uros-button-rgb_dev_v1.0.2_20261207.app.bin"
         }
       },
       "app_desc_stamped": true
