@@ -272,3 +272,16 @@ def test_cli_list_offline(cat, capsys, monkeypatch, tmp_path):
     cat.fetch_manifest()  # populate cache
     assert cli.main(["--offline", "list"]) == 0
     assert "hello-dev" in capsys.readouterr().out
+
+
+def test_import_repo_offline(tmp_path):
+    paths = Paths(tmp_path / "h").ensure()
+    c = Catalog(paths, Settings(raw_base_override="http://127.0.0.1:9/"))
+    n = c.import_repo(ROOT)
+    assert n >= 2
+    c.fetch_manifest(online=True, timeout=2)   # offline -> uses the imported catalogue
+    assert c.online_state == "offline"
+    e = next(x for x in c.entries if x.name == "hello-dev")
+    assert e.status == "cached" and e.origin == "repo" and e.is_latest
+    assert not any(x.origin == "local" for x in c.entries)   # .app.bin files are not duplicated
+    assert c.import_repo(ROOT) == 0   # idempotent

@@ -23,6 +23,13 @@ ln -sf "$VENV/bin/s3flasher" "$BIN/s3flasher"
 ln -sf "$VENV/bin/s3flasher-cli" "$BIN/s3flasher-cli"
 "$VENV/bin/s3flasher" --install-desktop
 
+# Seed the offline catalogue from this checkout, so firmware shows up even with no network
+# (or before it is pushed to GitHub). Run again after `git pull` to pick up new builds.
+if [[ -f "$HERE/../manifest.json" ]]; then
+  echo "==> Importing firmware from this checkout into ~/S3Flasher/firmware"
+  "$VENV/bin/s3flasher-cli" import-repo "$HERE/.."
+fi
+
 # Qt needs a few system libraries that minimal installs lack
 if ! "$VENV/bin/python" -c "from PySide6.QtGui import QGuiApplication" 2>/dev/null; then
   echo "!! Qt libraries missing. Run:  sudo apt install libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0"

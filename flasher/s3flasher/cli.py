@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from . import binfo, ports
 from .catalog import Catalog
@@ -43,12 +44,22 @@ def main(argv=None) -> int:
     ins = sub.add_parser("inspect", help="show what is inside a .bin file")
     ins.add_argument("file")
     sub.add_parser("history", help="show recent flashes")
+    ir = sub.add_parser("import-repo", help="load the catalogue + firmware from a local clone of the repo (works offline)")
+    ir.add_argument("path", help="path to the esp32_s3_dev checkout")
     a = p.parse_args(argv)
 
     paths = Paths().ensure()
     settings = load_settings(paths)
     cat = Catalog(paths, settings)
-    if a.cmd not in ("ports", "inspect", "history", "info"):
+    if a.cmd == "import-repo":
+        try:
+            n = cat.import_repo(Path(a.path))
+        except (OSError, ValueError) as ex:
+            print(f"ERROR: {ex}")
+            return 2
+        print(f"Imported catalogue ({len(cat.entries)} firmware) and {n} file(s) into {paths.firmware}")
+        return 0
+    if a.cmd not in ("ports", "inspect", "history", "info", "import-repo"):
         cat.fetch_manifest(online=not a.offline)
         print(f"[{cat.online_state}] {cat.state_detail}")
         for w in cat.warnings:

@@ -102,7 +102,11 @@ class Catalog:
                 self.state_detail = f"Connected to {self.settings.repo}"
             except Exception as e:  # network down, DNS, 404, proxy, bad JSON...
                 self.online_state = "offline"
-                self.state_detail = f"Repo unreachable ({_short_err(e)}); using cached catalogue"
+                if isinstance(e, urllib.error.HTTPError) and e.code == 404:
+                    self.state_detail = (f"No manifest.json on {self.settings.repo} branch '{self.settings.branch}' "
+                                         "(nothing published there yet); using cached catalogue")
+                else:
+                    self.state_detail = f"Repo unreachable ({_short_err(e)}); using cached catalogue"
         else:
             self.online_state = "offline"
             self.state_detail = "Offline mode"
@@ -229,6 +233,45 @@ class Catalog:
             shutil.copy2(src, dest)
         self.rescan()
         return dest
+
+    def import_repo(self, repo_root: Path) -> int:
+        """Seed the cache + offline folder from a local checkout/clone of the firmware repo.
+
+        Lets a fresh install work fully offline (and before anything is pushed to GitHub).
+        Only copies files whose SHA-256 matches the manifest. Returns number of files imported.
+        """
+        repo_root = Path(repo_root)
+        man_path = repo_root / "manifest.json"
+        data = json.loads(man_path.read_text())
+        if "firmware" not in data:
+            raise ValueError(f"{man_path} is not a firmware manifest")
+        self.paths.cache.mkdir(parents=True, exist_ok=True)
+        # don't replace a newer cached catalogue (e.g. one already fetched from GitHub)
+        try:
+            cached = json.loads(self.paths.manifest_cache.read_text())
+        except Exception:
+            cached = None
+        if not cached or cached.get("generated", "") <= data.get("generated", ""):
+            tmp = self.paths.manifest_cache.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, indent=2))
+            os.replace(tmp, self.paths.manifest_cache)
+        n = 0
+        for m in data["firmware"]:
+            for f in m.get("files", {}).values():
+                src = repo_root / f["path"]
+                dest = self.local_path_for(f["path"])
+                if not src.is_file() or sha256_file(src) != f["sha256"]:
+                    continue
+                if dest.exists() and sha256_file(dest) == f["sha256"]:
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dest)
+                (dest.parent / "meta.json").write_text(json.dumps(m, indent=2))
+                n += 1
+        self.manifest = data
+        self.boards = data.get("boards", {})
+        self.rescan()
+        return n
 
     def boards_for_filter(self) -> list[str]:
         return sorted({e.board for e in self.entries})

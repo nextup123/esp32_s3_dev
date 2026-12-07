@@ -52,6 +52,7 @@ New project: copy `projects/hello-dev`, change the metadata, write code.
 ./flasher/install.sh          # per-user install, adds it to the app menu
 ./flasher/install.sh --udev   # also fix serial permissions once (asks for sudo)
 s3flasher                     # GUI
+s3flasher-cli import-repo .   # after `git pull`: load new firmware from this checkout (no network needed)
 s3flasher-cli list | ports | info | flash hello-dev | download | inspect file.bin | history
 ```
 
