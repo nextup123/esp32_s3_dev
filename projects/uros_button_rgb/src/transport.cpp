@@ -31,6 +31,11 @@ static bool tr_close(struct uxrCustomTransport*) { return true; }
 
 static size_t tr_write(struct uxrCustomTransport*, const uint8_t* buf, size_t len, uint8_t* err) {
   if (!g_stream) { *err = 1; return 0; }
+  // Native USB: when no host is reading, HWCDC still "accepts" writes but parks
+  // them in its ring buffer (dropping the oldest bytes) and sends them later.
+  // Those stale micro-ROS frames reach the agent after a reset and hijack the
+  // new session. Refuse the write instead so nothing stale is ever queued.
+  if (g_port == Port::Usb && !HWCDC::isConnected()) { *err = 1; return 0; }
   size_t n = g_stream->write(buf, len);
   if (n != len) *err = 1;
   return n;
@@ -71,6 +76,8 @@ void begin() {
 static void bind(Port p) {
   g_port = p;
   g_stream = streamFor(p);
+  // Drop anything still queued for the host (old log text, half frames).
+  if (p == Port::Usb) USBSerial.flush();
 }
 
 bool findAgent() {
@@ -136,7 +143,7 @@ void logf(const char* fmt, ...) {
   line[n++] = '\n';
 
   if (g_port != Port::Uart) Serial.write((const uint8_t*)line, n);
-  if (g_port != Port::Usb && usbHostPresent()) USBSerial.write((const uint8_t*)line, n);
+  if (g_port != Port::Usb && HWCDC::isConnected()) USBSerial.write((const uint8_t*)line, n);
 }
 
 }  // namespace transport
